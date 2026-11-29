@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useCallback, useMemo, useState } from 'react'
 import { AuthContext, CLAVE_SESION } from './AuthContext'
 
@@ -6,6 +7,18 @@ import { AuthContext, CLAVE_SESION } from './AuthContext'
 function leerSesionGuardada() {
   try {
     const guardado = localStorage.getItem(CLAVE_SESION)
+=======
+import { useState } from 'react'
+import { AuthContext } from './AuthContext'
+
+const CLAVE = 'citaslol-usuario'
+
+// Lee la sesión guardada para no perderla al recargar la página.
+// Solo se guardan id, nombre, correo y rol (nunca la contraseña).
+function leerSesionGuardada() {
+  try {
+    const guardado = localStorage.getItem(CLAVE)
+>>>>>>> 4d3c01ef814c15a600b0286c37307a316e83b5e5
     return guardado ? JSON.parse(guardado) : null
   } catch {
     return null
@@ -14,6 +27,7 @@ function leerSesionGuardada() {
 
 function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(leerSesionGuardada)
+<<<<<<< HEAD
   // Aviso para mostrar en el login, ej: "Tu sesión expiró. Vuelve a iniciar sesión."
   const [aviso, setAviso] = useState(null)
 
@@ -41,6 +55,32 @@ function AuthProvider({ children }) {
   const valor = useMemo(() => ({ usuario, aviso, iniciar, cerrar }), [usuario, aviso, iniciar, cerrar])
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
+=======
+
+  const iniciar = (datosUsuario) => {
+    setUsuario(datosUsuario)
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(datosUsuario))
+    } catch {
+      // Si el navegador no deja guardar, la sesión dura hasta recargar
+    }
+  }
+
+  const cerrar = () => {
+    setUsuario(null)
+    try {
+      localStorage.removeItem(CLAVE)
+    } catch {
+      // nada
+    }
+  }
+
+  return (
+    <AuthContext.Provider value={{ usuario, iniciar, cerrar }}>
+      {children}
+    </AuthContext.Provider>
+  )
+>>>>>>> 4d3c01ef814c15a600b0286c37307a316e83b5e5
 }
 
 export default AuthProvider

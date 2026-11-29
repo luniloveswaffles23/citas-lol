@@ -1,5 +1,8 @@
 import axios from 'axios'
+<<<<<<< HEAD
 import { CLAVE_SESION } from './context/AuthContext'
+=======
+>>>>>>> 4d3c01ef814c15a600b0286c37307a316e83b5e5
 
 // URL del backend (Spring Boot en Render).
 // En local, si no hay .env, usa el backend corriendo en tu PC.
@@ -11,6 +14,7 @@ const api = axios.create({
   timeout: 90000,
 })
 
+<<<<<<< HEAD
 // Si hay sesión iniciada, cada petición lleva el token: "Authorization: Bearer <token>".
 // El backend lo exige para crear, editar y eliminar (solo administradores).
 api.interceptors.request.use((config) => {
@@ -26,18 +30,25 @@ api.interceptors.request.use((config) => {
 })
 
 // ===== Público =====
+=======
+>>>>>>> 4d3c01ef814c15a600b0286c37307a316e83b5e5
 export const obtenerCampeones = () => api.get('/campeones').then((res) => res.data)
 export const obtenerProductos = () => api.get('/productos').then((res) => res.data)
 
 // ===== Usuarios =====
+<<<<<<< HEAD
 // registrarUsuario devuelve { id, nombre, correo, rol }
 // iniciarSesion devuelve { id, nombre, correo, rol, token }
+=======
+// Devuelven { id, nombre, correo, rol } o lanzan un error de axios
+>>>>>>> 4d3c01ef814c15a600b0286c37307a316e83b5e5
 export const registrarUsuario = ({ nombre, correo, password }) =>
   api.post('/usuarios/registro', { nombre, correo, password }).then((res) => res.data)
 
 export const iniciarSesion = ({ correo, password }) =>
   api.post('/usuarios/login', { correo, password }).then((res) => res.data)
 
+<<<<<<< HEAD
 // ===== Solo administrador =====
 export const crearCampeon = (datos) => api.post('/campeones', datos).then((res) => res.data)
 export const actualizarCampeon = (id, datos) => api.put(`/campeones/${id}`, datos).then((res) => res.data)
@@ -64,6 +75,19 @@ export function leerError(error) {
     return { mensaje: 'El servidor tardó demasiado en responder. Inténtalo de nuevo.', campo: null, estado }
   }
   return { mensaje: 'No se pudo conectar con el servidor. Inténtalo de nuevo.', campo: null, estado }
+=======
+// Convierte un error de axios en { mensaje, campo } para mostrarlo en el formulario.
+// El backend responde errores como { "error": "...", "campo": "correo" }
+export function leerError(error) {
+  const datos = error?.response?.data
+  if (datos?.error) {
+    return { mensaje: datos.error, campo: datos.campo || null }
+  }
+  if (error?.code === 'ECONNABORTED') {
+    return { mensaje: 'El servidor tardó demasiado en responder. Inténtalo de nuevo.', campo: null }
+  }
+  return { mensaje: 'No se pudo conectar con el servidor. Inténtalo de nuevo.', campo: null }
+>>>>>>> 4d3c01ef814c15a600b0286c37307a316e83b5e5
 }
 
 export default api
