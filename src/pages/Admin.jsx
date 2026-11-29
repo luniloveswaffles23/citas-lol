@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -127,13 +126,3 @@ function Admin() {
 }
 
 export default Admin
-=======
-function Admin() {
-  return (
-    <div className="container mt-4">
-      <h1>Panel de administración</h1>
-    </div>
-  )
-}
-export default Admin
->>>>>>> 4d3c01ef814c15a600b0286c37307a316e83b5e5

@@ -5,12 +5,8 @@ import { useAuth } from '../context/AuthContext'
 
 function Login() {
   const navigate = useNavigate()
-<<<<<<< HEAD
   // aviso: mensaje si la sesión se cerró sola, ej: "Tu sesión expiró" desde el panel Admin
   const { iniciar, aviso } = useAuth()
-=======
-  const { iniciar } = useAuth()
->>>>>>> 4d3c01ef814c15a600b0286c37307a316e83b5e5
   const [correo, setCorreo] = useState('')
   const [password, setPassword] = useState('')
   const [errores, setErrores] = useState({})
@@ -58,15 +54,12 @@ function Login() {
         <h1 className="h3 mb-1">Iniciar sesión</h1>
         <p className="texto-suave mb-4">Ingresa con tu cuenta de citas.lol</p>
 
-<<<<<<< HEAD
         {aviso && !errorGeneral && (
           <div className="alert alert-warning py-2 small fw-bold" role="status">
             {aviso}
           </div>
         )}
 
-=======
->>>>>>> 4d3c01ef814c15a600b0286c37307a316e83b5e5
         {errorGeneral && (
           <div className="alert alert-danger py-2 small fw-bold" role="alert">
             {errorGeneral}
