@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 const CAMPEONES = [
   {
@@ -80,10 +81,11 @@ const ESTILOS = ['Todos', 'Romántico', 'Alegre', 'Competitivo', 'Protector', 'I
 
 function Inicio() {
   const navigate = useNavigate()
+  const { usuario } = useAuth()
   const [estiloActivo, setEstiloActivo] = useState('Todos')
 
-  // Ajusta '/login' si tu ruta de inicio de sesión tiene otro nombre (ej. '/iniciar-sesion')
-  const irALogin = () => navigate('/login')
+  // Con sesión iniciada va a Main; si no, al login
+  const irAlDescubrir = () => navigate(usuario ? '/main' : '/login')
 
   const campeonesFiltrados =
     estiloActivo === 'Todos'
@@ -107,7 +109,7 @@ function Inicio() {
                 Conecta con los campeones más icónicos de League of Legends, elige regalos exclusivos de la tienda y arma tu próxima cita en la Grieta del Invocador.
               </p>
               <div className="d-flex flex-wrap gap-3">
-                <button className="btn-accent btn-lg" onClick={irALogin}>
+                <button className="btn-accent btn-lg" onClick={irAlDescubrir}>
                   Descubre tu duo ahora
                 </button>
                 <a href="#campeones-preview" className="btn-outline-accent text-decoration-none">
@@ -127,7 +129,7 @@ function Inicio() {
                 </div>
                 <p className="texto-suave small mb-2">{CAMPEONES[0].rol} · {CAMPEONES[0].estilo}</p>
                 <p className="small fst-italic mb-3">"{CAMPEONES[0].frase}"</p>
-                <button className="btn-accent w-100" onClick={irALogin}>
+                <button className="btn-accent w-100" onClick={irAlDescubrir}>
                   Conectar con {CAMPEONES[0].nombre}
                 </button>
               </div>
@@ -198,7 +200,7 @@ function Inicio() {
         <div className="row g-3">
           {campeonesFiltrados.map((c) => (
             <div className="col-12 col-sm-6 col-lg-3" key={c.id}>
-              <button className="tarjeta-click h-100" onClick={irALogin}>
+              <button className="tarjeta-click h-100" onClick={irAlDescubrir}>
                 <div className="tarjeta d-flex flex-column">
                   <div className="foto mb-3">
                     <img src={c.imagen} alt={c.nombre} />
@@ -216,7 +218,7 @@ function Inicio() {
         </div>
 
         <div className="text-center mt-5">
-          <button className="btn-accent btn-lg" onClick={irALogin}>
+          <button className="btn-accent btn-lg" onClick={irAlDescubrir}>
             Descubre tu duo ahora
           </button>
         </div>
