@@ -1,5 +1,10 @@
 import { useState } from 'react'
 import { Modal } from 'react-bootstrap'
+import { subirImagen, leerError } from '../../api'
+
+// Mismos límites que el backend (ImgbbService)
+const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+const MAX_BYTES = 5 * 1024 * 1024
 
 // Pasa los valores del objeto a texto para los inputs ('' si no hay valor)
 function aTexto(inicial, campos) {
@@ -13,17 +18,45 @@ function aTexto(inicial, campos) {
 
 // Formulario en un modal para crear o editar. Se arma a partir de la lista "campos":
 // { nombre, etiqueta, tipo: 'text' | 'number' | 'textarea' | 'select' | 'url',
-//   requerido, min, max, opciones, placeholder, ayuda, completo (ocupa todo el ancho) }
-function FormularioAdmin({ titulo, campos, inicial, onGuardar, onCerrar }) {
+//   requerido, min, max, opciones, placeholder, ayuda, completo (ocupa todo el ancho),
+//   subir (solo 'url': agrega el botón para subir un archivo a ImgBB) }
+// manejarError: convierte errores de la API en { mensaje, campo } (o null si la sesión expiró)
+function FormularioAdmin({ titulo, campos, inicial, onGuardar, onCerrar, manejarError = leerError }) {
   const [valores, setValores] = useState(() => aTexto(inicial, campos))
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [subiendo, setSubiendo] = useState(null) // nombre del campo cuya imagen se está subiendo
 
   const cambiar = (nombre, valor) => {
     setValores((prev) => ({ ...prev, [nombre]: valor }))
     // al escribir, se quita el error de ese campo
     setErrores((prev) => ({ ...prev, [nombre]: undefined }))
+  }
+
+  // El archivo elegido se manda al backend, que lo sube a ImgBB y devuelve la URL.
+  // Esa URL queda escrita en el campo y se guarda al pulsar "Guardar".
+  const elegirArchivo = async (nombre, archivo) => {
+    if (!archivo) return
+    if (!TIPOS_IMAGEN.includes(archivo.type)) {
+      setErrores((prev) => ({ ...prev, [nombre]: 'Formato no permitido. Usa JPG, PNG, WEBP o GIF.' }))
+      return
+    }
+    if (archivo.size > MAX_BYTES) {
+      setErrores((prev) => ({ ...prev, [nombre]: 'La imagen pesa más de 5 MB.' }))
+      return
+    }
+    setSubiendo(nombre)
+    setErrores((prev) => ({ ...prev, [nombre]: undefined }))
+    try {
+      const url = await subirImagen(archivo)
+      cambiar(nombre, url)
+    } catch (error) {
+      const info = manejarError(error)
+      if (info) setErrores((prev) => ({ ...prev, [nombre]: info.mensaje }))
+    } finally {
+      setSubiendo(null)
+    }
   }
 
   const validar = () => {
@@ -108,6 +141,29 @@ function FormularioAdmin({ titulo, campos, inicial, onGuardar, onCerrar }) {
                   {c.requerido && <span style={{ color: 'var(--accent)' }}> *</span>}
                 </label>
                 {renderInput(c)}
+                {c.subir && (
+                  <div className="d-flex flex-wrap align-items-center gap-2 mt-2">
+                    <input
+                      id={`archivo-${c.nombre}`}
+                      type="file"
+                      accept={TIPOS_IMAGEN.join(',')}
+                      className="d-none"
+                      onChange={(e) => {
+                        elegirArchivo(c.nombre, e.target.files[0])
+                        e.target.value = '' // permite volver a elegir el mismo archivo
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn-secundario btn-chico"
+                      disabled={subiendo !== null || guardando}
+                      onClick={() => document.getElementById(`archivo-${c.nombre}`).click()}
+                    >
+                      {subiendo === c.nombre ? 'Subiendo a ImgBB…' : 'Subir imagen'}
+                    </button>
+                    <small className="texto-suave">JPG, PNG, WEBP o GIF · máx. 5 MB</small>
+                  </div>
+                )}
                 {c.ayuda && !errores[c.nombre] && <small className="texto-suave d-block mt-1">{c.ayuda}</small>}
                 {errores[c.nombre] && <small className="text-danger d-block mt-1">{errores[c.nombre]}</small>}
                 {c.tipo === 'url' && valores[c.nombre].trim() && (
@@ -127,7 +183,7 @@ function FormularioAdmin({ titulo, campos, inicial, onGuardar, onCerrar }) {
             <button type="button" className="btn-secundario" onClick={onCerrar} disabled={guardando}>
               Cancelar
             </button>
-            <button type="submit" className="btn-accent" disabled={guardando}>
+            <button type="submit" className="btn-accent" disabled={guardando || subiendo !== null}>
               {guardando ? 'Guardando…' : 'Guardar'}
             </button>
           </div>

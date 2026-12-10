@@ -47,6 +47,13 @@ export const crearProducto = (datos) => api.post('/productos', datos).then((res)
 export const actualizarProducto = (id, datos) => api.put(`/productos/${id}`, datos).then((res) => res.data)
 export const eliminarProducto = (id) => api.delete(`/productos/${id}`)
 
+// Sube un archivo de imagen: el backend lo manda a ImgBB y devuelve la URL (https://i.ibb.co/...)
+export const subirImagen = (archivo) => {
+  const datos = new FormData()
+  datos.append('imagen', archivo)
+  return api.post('/imagenes', datos).then((res) => res.data.url)
+}
+
 export const obtenerUsuarios = () => api.get('/usuarios').then((res) => res.data)
 export const cambiarRolUsuario = (id, rol) => api.put(`/usuarios/${id}/rol`, { rol }).then((res) => res.data)
 export const eliminarUsuario = (id) => api.delete(`/usuarios/${id}`)

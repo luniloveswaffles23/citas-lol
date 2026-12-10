@@ -18,7 +18,8 @@ const CAMPOS_CAMPEON = [
   { nombre: 'distancia_km', etiqueta: 'Distancia (km)', tipo: 'number', requerido: true, min: 0, max: 1000 },
   { nombre: 'instagram', etiqueta: 'Instagram', tipo: 'text', placeholder: '@usuario' },
   { nombre: 'descripcion', etiqueta: 'Descripción', tipo: 'textarea', completo: true },
-  { nombre: 'imagen', etiqueta: 'URL de la imagen', tipo: 'url', completo: true, placeholder: 'https://…' },
+  { nombre: 'imagen', etiqueta: 'Imagen', tipo: 'url', completo: true, subir: true,
+    placeholder: 'Sube un archivo o pega un enlace https://…' },
   { nombre: 'posicion', etiqueta: 'Encuadre de la foto', tipo: 'text', placeholder: '50% 20%',
     ayuda: 'Opcional. Qué parte de la foto se ve en la tarjeta (CSS object-position).' },
 ]
@@ -39,7 +40,8 @@ const CAMPOS_REGALO = [
   { nombre: 'ideal_para', etiqueta: 'Ideal para', tipo: 'text', placeholder: 'Ej: Primera cita tranquila' },
   { nombre: 'descripcion', etiqueta: 'Descripción', tipo: 'textarea', completo: true },
   { nombre: 'mensaje', etiqueta: 'Mensaje', tipo: 'textarea', completo: true, placeholder: 'Ej: Eres práctico y vas paso a paso.' },
-  { nombre: 'imagen', etiqueta: 'URL de la imagen', tipo: 'url', completo: true, placeholder: 'https://…' },
+  { nombre: 'imagen', etiqueta: 'Imagen', tipo: 'url', completo: true, subir: true,
+    placeholder: 'Sube un archivo o pega un enlace https://…' },
 ]
 const COLUMNAS_REGALO = [
   { titulo: 'Foto', render: (p) => (p.imagen ? <img className="admin-miniatura contain" src={p.imagen} alt="" /> : '—') },

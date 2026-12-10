@@ -134,6 +134,7 @@ function CrudTabla({ singular, campos, columnas, vacio, cargar, crear, actualiza
           inicial={editando}
           onGuardar={guardar}
           onCerrar={() => setEditando(null)}
+          manejarError={manejarError}
         />
       )}
     </section>
